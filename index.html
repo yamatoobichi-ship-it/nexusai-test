@@ -1,0 +1,425 @@
+
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS AI</title>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+
+body{
+font-family:'Noto Sans Georgian',Arial,sans-serif;
+background:#101116;color:white;height:100vh;overflow:hidden;
+transition:.3s;
+}
+
+button{font-family:inherit;cursor:pointer}
+
+.main{height:100%;display:flex;flex-direction:column}
+
+.topbar{
+height:70px;min-height:70px;padding:0 30px;
+background:#191a22;border-bottom:1px solid #ffffff12;
+display:flex;align-items:center;justify-content:space-between;
+}
+
+.brand{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:800;letter-spacing:2px}
+.brand span{color:#b69aff}
+
+.brand-icon{
+width:43px;height:43px;display:grid;place-items:center;
+background:linear-gradient(135deg,#b69aff,#6543b8);
+border-radius:13px;font-size:22px;
+box-shadow:0 0 25px #a78bfa55;
+}
+
+.header-actions{display:flex;gap:10px}
+
+.header-actions button{
+background:#292a35;color:white;border:1px solid #ffffff15;
+width:40px;height:40px;border-radius:11px;font-size:18px;
+transition:.3s;
+}
+
+.header-actions button:hover{background:#44345e;transform:translateY(-3px)}
+
+.welcome{
+flex:1;min-height:0;overflow-y:auto;
+display:flex;flex-direction:column;align-items:center;
+text-align:center;padding:30px 20px;
+}
+
+.hero-icon{
+width:68px;height:68px;
+background:linear-gradient(135deg,#b69aff,#6543b8);
+border-radius:22px;display:grid;place-items:center;
+font-size:34px;box-shadow:0 0 40px #a78bfa55;
+animation:floating 3s infinite ease-in-out;
+}
+
+.welcome-label{color:#a78bfa;letter-spacing:3px;font-size:10px;margin-top:22px}
+
+.welcome h1{font-size:clamp(27px,4vw,42px);line-height:1.5;margin-top:13px}
+
+.welcome h1 span{
+background:linear-gradient(90deg,#c6aaff,#8059d5);
+color:transparent;background-clip:text;
+}
+
+.welcome p{color:#999;font-size:12px;line-height:2;margin-top:10px;max-width:500px}
+
+.subject-grid{
+display:grid;grid-template-columns:repeat(4,minmax(140px,175px));
+gap:13px;width:100%;max-width:760px;margin-top:28px;
+}
+
+.subject-grid button{
+min-height:115px;padding:15px;background:#20212a;
+border:1px solid #ffffff15;color:white;border-radius:14px;
+text-align:left;transition:.3s;
+}
+
+.subject-grid button:hover{
+transform:translateY(-5px);border-color:#a78bfa;
+background:#30283f;box-shadow:0 8px 25px #a78bfa18;
+}
+
+.subject-grid button span{display:block;font-size:24px;margin-bottom:10px}
+.subject-grid button strong{display:block;font-size:12px}
+.subject-grid button small{display:block;color:#999;font-size:9px;margin-top:7px}
+
+#messages{
+flex:1;min-height:0;overflow-y:auto;width:100%;
+max-width:900px;margin:0 auto;padding:25px 30px;
+display:flex;flex-direction:column;gap:18px;
+}
+
+.message{
+max-width:90%;padding:16px 19px;border-radius:15px;
+font-size:13px;line-height:1.9;overflow-wrap:anywhere;
+animation:appear .3s ease;
+}
+
+.user{
+align-self:flex-end;
+background:linear-gradient(135deg,#59447b,#44345e);
+white-space:pre-wrap;
+}
+
+.ai{align-self:flex-start;background:#22232d;width:fit-content}
+
+.message.ai h1,.message.ai h2,.message.ai h3{
+color:#c4a9ff;margin:17px 0 10px;line-height:1.6;
+}
+
+.message.ai p{margin:9px 0}
+.message.ai strong{color:#d3bfff;font-weight:800}
+.message.ai ul,.message.ai ol{padding-left:25px;margin:12px 0}
+.message.ai li{margin:7px 0}
+
+.message.ai code{
+background:#353541;padding:3px 7px;border-radius:5px;color:#d5baff;
+}
+
+.message.ai pre{
+background:#15151c;padding:15px;border-radius:10px;
+overflow-x:auto;margin:12px 0;
+}
+
+.message.ai pre code{background:transparent;padding:0}
+
+.composer-wrapper{width:90%;max-width:800px;margin:10px auto 0}
+
+.composer{
+display:flex;align-items:center;background:#22232d;
+border:1px solid #ffffff20;border-radius:17px;padding:11px;
+transition:.3s;
+}
+
+.composer:focus-within{border-color:#a78bfa;box-shadow:0 0 20px #a78bfa20}
+
+.composer textarea{
+flex:1;background:transparent;border:none;outline:none;
+resize:none;color:white;font-family:inherit;font-size:13px;
+padding:12px;max-height:120px;
+}
+
+.composer button{
+width:44px;height:44px;
+background:linear-gradient(135deg,#b69aff,#7956c8);
+border:none;border-radius:12px;color:white;font-size:20px;
+transition:.3s;
+}
+
+.composer button:hover{transform:scale(1.08)}
+.composer button:disabled{opacity:.5;cursor:not-allowed}
+
+.composer-hint{text-align:center;color:#666;font-size:9px;padding:12px}
+
+@keyframes floating{50%{transform:translateY(-9px)}}
+@keyframes appear{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+body.light{background:#f5f3fa;color:#292334}
+body.light .topbar{background:#e9e5f2;border-color:#00000015}
+body.light .header-actions button{background:#ddd6eb;color:#333}
+body.light .subject-grid button,
+body.light .ai,
+body.light .composer{background:white;color:#292334}
+body.light .composer textarea{color:#292334}
+body.light .subject-grid button small{color:#777}
+
+@media(max-width:850px){
+.subject-grid{grid-template-columns:repeat(3,minmax(130px,1fr));max-width:620px}
+}
+
+@media(max-width:550px){
+.topbar{padding:0 15px}
+.welcome{padding:22px 12px}
+.welcome h1{font-size:28px}
+.subject-grid{grid-template-columns:repeat(2,minmax(120px,1fr));gap:9px}
+.subject-grid button{min-height:105px;padding:12px}
+.composer-wrapper{width:95%}
+#messages{padding:15px 10px}
+.message{max-width:96%}
+}
+</style>
+</head>
+
+<body>
+<main class="main">
+
+<header class="topbar">
+<div class="brand">
+<div class="brand-icon">N</div>
+<div>NEXUS <span>AI</span></div>
+</div>
+<div class="header-actions">
+<button onclick="newChat()">＋</button>
+<button onclick="toggleTheme()">☀️</button>
+</div>
+</header>
+
+<section class="welcome" id="welcome">
+<div class="hero-icon">✦</div>
+<div class="welcome-label">YOUR PERSONAL AI TEACHER</div>
+
+<h1>გამარჯობა! 👋<br><span>რით დაგეხმარო?</span></h1>
+
+<p>აირჩიე სასურველი საგანი ან უბრალოდ დამისვი კითხვა. მე დაგეხმარები მე-8 კლასის მასალის სწავლაში.</p>
+
+<div class="subject-grid">
+
+<button onclick="chooseSubject('ისტორია')">
+<span>🏛️</span><strong>ისტორია</strong><small>შეჯამებები და ახსნა</small>
+</button>
+
+<button onclick="chooseSubject('გეოგრაფია')">
+<span>🌍</span><strong>გეოგრაფია</strong><small>ქვეყნები და კონტინენტები</small>
+</button>
+
+<button onclick="chooseSubject('ქართული')">
+<span>📖</span><strong>ქართული</strong><small>ლიტერატურა და ანალიზი</small>
+</button>
+
+<button onclick="chooseSubject('ინგლისური')">
+<span>🇬🇧</span><strong>ინგლისური</strong><small>გრამატიკა და ტესტები</small>
+</button>
+
+<button onclick="chooseSubject('მათემატიკა')">
+<span>➗</span><strong>მათემატიკა</strong><small>ამოცანები და ამოხსნა</small>
+</button>
+
+<button onclick="chooseSubject('ბიოლოგია')">
+<span>🧬</span><strong>ბიოლოგია</strong><small>უჯრედი და ორგანიზმები</small>
+</button>
+
+<button onclick="chooseSubject('ფიზიკა')">
+<span>⚛️</span><strong>ფიზიკა</strong><small>ფორმულები და მოვლენები</small>
+</button>
+
+<button onclick="chooseSubject('ქიმია')">
+<span>🧪</span><strong>ქიმია</strong><small>ნივთიერებები და რეაქციები</small>
+</button>
+
+<button onclick="chooseSubject('ინგლისური ლექსიკა')">
+<span>🔤</span><strong>ინგლისური სიტყვები</strong><small>სიტყვები და თარგმანი</small>
+</button>
+
+<button onclick="chooseSubject('ზოგადი ცოდნა')">
+<span>💡</span><strong>ზოგადი ცოდნა</strong><small>ნებისმიერი კითხვა</small>
+</button>
+
+</div>
+</section>
+
+<section id="messages"></section>
+
+<div class="composer-wrapper">
+<div class="composer">
+<textarea id="input" placeholder="დაწერე შენი კითხვა..." rows="1"></textarea>
+<button id="sendBtn" onclick="sendMessage()">➤</button>
+</div>
+<p class="composer-hint">NEXUS AI • შენი პირადი მე-8 კლასის მასწავლებელი ❤️</p>
+</div>
+
+</main>
+
+<script>
+const input=document.getElementById("input");
+const messages=document.getElementById("messages");
+const sendBtn=document.getElementById("sendBtn");
+
+const API_KEY="AQ.Ab8RN6IMARg2Fz2sFs9vLGCLTksKggs-R-6BxZT-RT51v_bwNg";
+const MODEL="gemini-3.5-flash-lite";
+
+let conversation=[];
+let selectedSubject="";
+let busy=false;
+
+function addMessage(text,type){
+const div=document.createElement("div");
+div.className="message "+type;
+
+if(type==="ai"&&window.marked&&window.DOMPurify){
+div.innerHTML=DOMPurify.sanitize(marked.parse(text));
+}else{
+div.textContent=text;
+}
+
+messages.appendChild(div);
+messages.scrollTop=messages.scrollHeight;
+return div;
+}
+
+function chooseSubject(subject){
+if(busy)return;
+selectedSubject=subject;
+document.getElementById("welcome").style.display="none";
+input.placeholder=subject+" — დაწერე შენი კითხვა...";
+input.focus();
+addMessage("📚 არჩეული საგანი: "+subject,"ai");
+}
+
+async function sendMessage(){
+const text=input.value.trim();
+if(!text||busy)return;
+
+if(!API_KEY||API_KEY.includes("PASTE_YOUR")){
+addMessage("გთხოვ, ჩასვი შენი Gemini API Key კოდში.","ai");
+return;
+}
+
+document.getElementById("welcome").style.display="none";
+addMessage(text,"user");
+input.value="";
+
+conversation.push({role:"user",parts:[{text}]});
+
+busy=true;
+sendBtn.disabled=true;
+
+const loading=addMessage("NEXUS AI ფიქრობს... ✨","ai");
+
+const systemPrompt=`
+შენ ხარ NEXUS AI — მე-8 კლასის პირადი მასწავლებელი.
+არჩეული საგანი: ${selectedSubject||"თვითონ განსაზღვრე მოსწავლის კითხვიდან"}.
+
+დაეხმარე მოსწავლეს ისტორიაში, გეოგრაფიაში, ქართულში,
+ინგლისურში, მათემატიკაში, ბიოლოგიაში, ფიზიკაში და ქიმიაში.
+
+უპასუხე ქართულად, თუ სხვა ენას არ ითხოვს.
+ყველა ახსნა მოარგე მე-8 კლასის დონეს.
+შეჯამებები გააკეთე სრულად და გასაგებად.
+რთული საკითხები ახსენი მარტივი სიტყვებით.
+მათემატიკაში აჩვენე ამოხსნის ნაბიჯები.
+ინგლისურში დაეხმარე გრამატიკასა და ლექსიკაში.
+ქართულში გააკეთე ნაწარმოებების შინაარსი და ანალიზი.
+ნუ მოიგონებ ფაქტებს.
+იყავი მეგობრული და მომთმენი.
+თუ საგანი არ არის მითითებული, თვითონ განსაზღვრე კითხვის მიხედვით.
+`;
+
+try{
+const response=await fetch(
+`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"x-goog-api-key":API_KEY
+},
+body:JSON.stringify({
+system_instruction:{parts:[{text:systemPrompt}]},
+contents:conversation.slice(-16),
+generationConfig:{temperature:0.7,maxOutputTokens:2200}
+})
+}
+);
+
+const data=await response.json();
+
+if(!response.ok){
+throw new Error(data.error?.message||"AI connection error");
+}
+
+const answer=data.candidates?.[0]?.content?.parts
+?.map(part=>part.text||"").join("").trim();
+
+if(!answer)throw new Error("AI-მ პასუხი ვერ დააბრუნა.");
+
+loading.textContent="";
+
+if(window.marked&&window.DOMPurify){
+loading.innerHTML=DOMPurify.sanitize(marked.parse(answer));
+}else{
+loading.textContent=answer;
+}
+
+conversation.push({role:"model",parts:[{text:answer}]});
+messages.scrollTop=messages.scrollHeight;
+
+}catch(error){
+loading.textContent="❌ შეცდომა: "+error.message;
+console.error(error);
+}finally{
+busy=false;
+sendBtn.disabled=false;
+input.focus();
+}
+}
+
+function newChat(){
+if(busy)return;
+conversation=[];
+selectedSubject="";
+messages.innerHTML="";
+document.getElementById("welcome").style.display="flex";
+input.value="";
+input.placeholder="დაწერე შენი კითხვა...";
+}
+
+function toggleTheme(){
+document.body.classList.toggle("light");
+}
+
+input.addEventListener("keydown",function(event){
+if(event.key==="Enter"&&!event.shiftKey){
+event.preventDefault();
+sendMessage();
+}
+});
+</script>
+
+</body>
+</html>
