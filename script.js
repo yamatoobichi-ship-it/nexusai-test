@@ -3,7 +3,7 @@ const input = document.getElementById("input");
 const messages = document.getElementById("messages");
 const sendBtn = document.getElementById("sendBtn");
 
-const API_KEY = "AQ.Ab8RN6IMARg2Fz2sFs9vLGCLTksKggs-R-6BxZT-RT51v_bwNg";
+const API_KEY = "AQ.Ab8RN6LIDamvnZ9r3-1wjn8M_wzIDuOGDB7p0o_qw0WfesyHmw";
 
 const MODEL = "gemini-3.5-flash-lite";
 
